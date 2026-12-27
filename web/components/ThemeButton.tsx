@@ -14,7 +14,7 @@ export function ThemeButton() {
       type="button"
       onClick={changeTheme}
       aria-label="Switch between light and dark theme"
-      className="cursor-pointer rounded-md p-2 text-muted hover:text-text"
+      className="cursor-pointer rounded-full border border-line bg-card p-2 sm:p-2.5 text-muted hover:text-text"
     >
       {/* A circle that is half filled */}
       <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">

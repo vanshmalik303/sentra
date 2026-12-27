@@ -9,7 +9,7 @@ export default async function ScansPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">My scans</h1>
+      <h1 className="text-3xl font-bold">My scans</h1>
       <ScansList scans={scans} />
     </>
   );

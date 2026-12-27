@@ -15,7 +15,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   return (
     <>
       {id === "sample" && (
-        <p className="mb-6 rounded-lg border border-line bg-card px-4 py-3 text-sm">
+        <p className="mb-6 rounded-2xl border border-line bg-card px-4 py-3 text-sm">
           <strong>This is a sample.</strong> Demo Shop is a made-up app, not a real scan.
         </p>
       )}

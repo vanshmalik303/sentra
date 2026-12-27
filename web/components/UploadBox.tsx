@@ -75,15 +75,25 @@ export function UploadBox({ usesStorage }: { usesStorage: boolean }) {
     // aria-live makes screen readers read out the changes in this box.
     <div
       aria-live="polite"
-      className={`max-w-2xl rounded-xl ${isDragging ? "outline-2 outline-offset-4 outline-accent" : ""}`}
+      className={`max-w-2xl rounded-3xl ${isDragging ? "outline-2 outline-offset-4 outline-accent" : ""}`}
     >
       {file ? (
         <ChosenFile file={file} isScanning={isScanning} onRemove={removeFile} onScan={startScan} />
       ) : (
-        <label className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-line bg-card px-6 py-14 text-center hover:border-accent has-focus-visible:border-accent">
-          <span className="text-lg font-semibold">Drop your APK anywhere on this page</span>
+        <label className="flex cursor-pointer flex-col items-center rounded-3xl border-2 border-dashed border-line bg-card px-6 py-12 text-center hover:border-accent has-focus-visible:border-accent">
+          <svg viewBox="0 0 24 24" className="mb-4 size-12 text-accent" aria-hidden="true">
+            <path
+              d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 14v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="text-lg font-semibold text-balance">Drop your APK anywhere on this page</span>
           <span className="mt-1 text-sm text-muted">One .apk file, up to 50 MB</span>
-          <span className="mt-6 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-page">
+          <span className="mt-6 rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-page">
             Choose a file
           </span>
           <input
@@ -109,7 +119,7 @@ type ChosenFileProps = {
 
 function ChosenFile({ file, isScanning, onRemove, onScan }: ChosenFileProps) {
   return (
-    <div className="rounded-xl border border-line bg-card p-6">
+    <div className="rounded-3xl border border-line bg-card p-6">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="truncate font-semibold">{file.name}</p>
@@ -130,7 +140,7 @@ function ChosenFile({ file, isScanning, onRemove, onScan }: ChosenFileProps) {
         type="button"
         onClick={onScan}
         disabled={isScanning}
-        className="mt-6 w-full cursor-pointer rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-page disabled:cursor-wait disabled:bg-line disabled:text-muted"
+        className="mt-6 w-full cursor-pointer rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-page disabled:cursor-wait disabled:bg-line disabled:text-muted"
       >
         {isScanning ? "Scanning..." : "Start scan"}
       </button>

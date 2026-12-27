@@ -4,13 +4,13 @@ import { FindingsList } from "./FindingsList";
 export function ReportView({ report }: { report: Report }) {
   return (
     <>
-      <h1 className="text-3xl font-bold tracking-tight">{report.appName}</h1>
+      <h1 className="text-3xl font-bold">{report.appName}</h1>
       <p className="mt-2 text-sm wrap-anywhere text-muted">
         {report.packageName}, version {report.version}, scanned on{" "}
         {showDate(report.scannedAt)}
       </p>
 
-      <section aria-label="Score" className="mt-8 rounded-xl border border-line bg-card p-6">
+      <section aria-label="Score" className="mt-8 rounded-3xl border border-line bg-card p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <p>
             <span className="text-5xl font-bold">{report.score}</span>

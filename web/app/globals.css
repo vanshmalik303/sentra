@@ -9,6 +9,7 @@
   --muted: #55625f;
   --line: #d8dfdc;
   --accent: #0f766e;
+  --phone: #17201e;
   --danger: #b42318;
   --high: #b54708;
   --medium: #856000;
@@ -24,6 +25,7 @@
   --muted: #9aa8a4;
   --line: #2b3532;
   --accent: #4fd1b5;
+  --phone: #060908;
   --danger: #f97066;
   --high: #fb923c;
   --medium: #facc15;
@@ -38,10 +40,44 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-phone: var(--phone);
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+  --font-display: var(--font-sora), system-ui, sans-serif;
   --color-danger: var(--danger);
   --color-high: var(--high);
   --color-medium: var(--medium);
   --color-low: var(--low);
+}
+
+h1,
+h2 {
+  font-family: var(--font-sora), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  word-spacing: 0.05em;
+}
+
+/* A soft light at the top of every page */
+body {
+  background-image: radial-gradient(60rem 30rem at 75% -8rem, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+  background-repeat: no-repeat;
+}
+
+/* The light that moves over the phone on the home page */
+.scan-line {
+  animation: scan 5s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  from {
+    transform: translateY(-6rem);
+  }
+  to {
+    transform: translateY(32rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-line {
+    display: none;
+  }
 }
 
 /* Shows keyboard users where they are */

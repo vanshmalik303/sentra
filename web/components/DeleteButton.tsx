@@ -30,7 +30,7 @@ export function DeleteButton({ id }: { id: string }) {
         type="button"
         onClick={deleteReport}
         disabled={isDeleting}
-        className="cursor-pointer rounded-lg border border-line bg-card px-5 py-2.5 text-sm font-semibold text-danger disabled:cursor-wait disabled:text-muted"
+        className="cursor-pointer rounded-full border border-line bg-card px-5 py-2.5 text-sm font-semibold text-danger disabled:cursor-wait disabled:text-muted"
       >
         {isDeleting ? "Deleting..." : "Delete report"}
       </button>

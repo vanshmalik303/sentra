@@ -1,17 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { Finding, Severity } from "@/lib/report";
+import { severityColors, type Finding, type Severity } from "@/lib/report";
 
 const severities: Severity[] = ["critical", "high", "medium", "low", "info"];
-
-const severityColors = {
-  critical: "text-danger",
-  high: "text-high",
-  medium: "text-medium",
-  low: "text-low",
-  info: "text-muted",
-};
 
 export function FindingsList({ findings }: { findings: Finding[] }) {
   const [filter, setFilter] = useState<Severity | "all">("all");
@@ -50,7 +42,7 @@ export function FindingsList({ findings }: { findings: Finding[] }) {
         })}
       </div>
 
-      <div className="mt-4 divide-y divide-line rounded-xl border border-line bg-card">
+      <div className="mt-4 divide-y divide-line rounded-3xl border border-line bg-card">
         {visibleFindings.map((finding) => (
           <FindingDetails key={finding.id} finding={finding} />
         ))}
@@ -68,15 +60,15 @@ type FilterButtonProps = {
 
 function FilterButton({ name, count, isSelected, onClick }: FilterButtonProps) {
   const colors = isSelected
-    ? "border-accent text-text"
-    : "border-line text-muted hover:text-text";
+    ? "border-accent bg-accent text-page"
+    : "border-line bg-card text-muted hover:text-text";
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={isSelected}
-      className={`cursor-pointer rounded-lg border bg-card px-3 py-1.5 text-sm font-medium capitalize ${colors}`}
+      className={`cursor-pointer rounded-full border px-4 py-1.5 text-sm font-medium capitalize ${colors}`}
     >
       {name} {count}
     </button>

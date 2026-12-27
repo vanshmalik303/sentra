@@ -1,5 +1,13 @@
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
 
+export const severityColors = {
+  critical: "text-danger",
+  high: "text-high",
+  medium: "text-medium",
+  low: "text-low",
+  info: "text-muted",
+};
+
 export type Finding = {
   id: string;
   title: string;

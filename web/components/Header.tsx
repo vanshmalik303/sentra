@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Logo } from "./Logo";
 import { ThemeButton } from "./ThemeButton";
 
 const menuLinks = [
@@ -13,25 +14,25 @@ export function Header() {
   const currentAddress = usePathname();
 
   return (
-    <header className="border-b border-line bg-card">
-      <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-4 sm:gap-8">
-        <Link href="/" className="text-lg font-bold">
-          Sentra
+    <header className="border-b border-line">
+      <div className="mx-auto flex h-18 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
+        <Link href="/" className="rounded-full">
+          <Logo />
         </Link>
 
-        <nav aria-label="Main menu" className="flex h-full flex-1 gap-4 text-sm sm:gap-6">
+        <nav aria-label="Main menu" className="flex rounded-full border border-line bg-card p-1 text-sm">
           {menuLinks.map((link) => {
             const isCurrentPage = link.address === currentAddress;
             const colors = isCurrentPage
-              ? "border-accent text-text"
-              : "border-transparent text-muted hover:text-text";
+              ? "bg-accent text-page"
+              : "text-muted hover:text-text";
 
             return (
               <Link
                 key={link.address}
                 href={link.address}
                 aria-current={isCurrentPage ? "page" : undefined}
-                className={`flex items-center border-b-2 font-medium ${colors}`}
+                className={`rounded-full px-2.5 py-2 font-semibold whitespace-nowrap transition-colors sm:px-5 ${colors}`}
               >
                 {link.name}
               </Link>
