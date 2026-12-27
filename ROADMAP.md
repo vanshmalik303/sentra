@@ -19,7 +19,7 @@ Small tasks, done in order. Each one gets its own commit.
 - [x] 10. Check for sensitive permissions
 - [x] 11. Check for passwords and API keys left in the app
 - [x] 12. Check how the app is signed
-- [ ] 13. Work out the score and build the full report
+- [x] 13. Work out the score and build the full report
 
 ## Backend
 

@@ -3,10 +3,8 @@
 import sys
 from pathlib import Path
 
-from scanner.checks import run_checks
-from scanner.open_apk import BadApkError, get_app_info, get_network_rules, open_apk
-from scanner.secrets import check_secrets
-from scanner.signing import check_signing
+from scanner.open_apk import BadApkError
+from scanner.report import scan_apk
 
 
 def main():
@@ -18,18 +16,16 @@ def main():
         sys.exit(f"File not found: {path}")
 
     try:
-        apk = open_apk(path)
+        report = scan_apk(path)
     except BadApkError as error:
         sys.exit(str(error))
 
-    app = get_app_info(apk)
-    print(f"App:     {app['appName']}")
-    print(f"Package: {app['packageName']}")
-    print(f"Version: {app['version']}")
-
-    findings = run_checks(apk.get_android_manifest_xml(), get_network_rules(apk)) + check_secrets(apk) + check_signing(apk)
-    print(f"\nProblems found: {len(findings)}")
-    for finding in findings:
+    print(f"App:     {report['appName']}")
+    print(f"Package: {report['packageName']}")
+    print(f"Version: {report['version']}")
+    print(f"Score:   {report['score']} out of 100")
+    print(f"\nProblems found: {len(report['findings'])}")
+    for finding in report["findings"]:
         print(f"\n[{finding['severity'].upper()}] {finding['title']}")
         print(f"  Proof: {finding['proof']}")
         print(f"  Fix:   {finding['howToFix']}")
