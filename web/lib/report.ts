@@ -20,8 +20,26 @@ export type Report = {
   findings: Finding[];
 };
 
+// One row in the My scans list.
+export type Scan = {
+  id: string;
+  appName: string;
+  version: string;
+  scannedAt: string;
+  score: number;
+};
+
 export function getScoreLabel(score: number) {
   if (score >= 80) return "Good";
   if (score >= 50) return "Needs work";
   return "Poor";
+}
+
+export function showDate(date: string) {
+  return new Date(date).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }

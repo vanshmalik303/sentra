@@ -1,19 +1,13 @@
-import { getScoreLabel, type Report } from "@/lib/report";
+import { getScoreLabel, showDate, type Report } from "@/lib/report";
 import { FindingsList } from "./FindingsList";
 
 export function ReportView({ report }: { report: Report }) {
-  const scanDate = new Date(report.scannedAt).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
   return (
     <>
       <h1 className="text-3xl font-bold tracking-tight">{report.appName}</h1>
       <p className="mt-2 text-sm wrap-anywhere text-muted">
-        {report.packageName}, version {report.version}, scanned on {scanDate}
+        {report.packageName}, version {report.version}, scanned on{" "}
+        {showDate(report.scannedAt)}
       </p>
 
       <section aria-label="Score" className="mt-8 rounded-xl border border-line bg-card p-6">
