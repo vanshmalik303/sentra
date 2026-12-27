@@ -3,7 +3,7 @@ import type { Report, Scan } from "./report";
 import { sampleReport } from "./sample-report";
 
 // Every page gets its data from this file. It runs only on the server.
-const BACKEND = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
+const BACKEND = (process.env.BACKEND_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
 // There are no accounts. A secret cookie remembers which reports belong to this browser.
 export const OWNER_COOKIE = "sentra-owner";
@@ -14,6 +14,17 @@ export async function askBackend(path: string, owner: string, options?: RequestI
     cache: "no-store",
     headers: { ...options?.headers, "X-Owner": owner },
   });
+}
+
+// Vercel adds this address. The scan limit uses it. On your own computer there is none.
+export function getVisitorIp(request: Request): Record<string, string> {
+  const ip = request.headers.get("x-real-ip");
+  return ip ? { "X-Visitor-IP": ip } : {};
+}
+
+export function scannerIsDown(error: unknown) {
+  console.error(error);
+  return Response.json({ detail: "The scanner is not available. Please try again later." }, { status: 503 });
 }
 
 export async function getOwner() {

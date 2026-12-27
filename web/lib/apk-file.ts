@@ -1,6 +1,6 @@
 const ONE_KB = 1024;
 const ONE_MB = 1024 * ONE_KB;
-const MAX_SIZE = 50 * ONE_MB;
+export const MAX_SIZE = 50 * ONE_MB;
 
 // Returns a message to show the user, or null when the file is fine.
 // This is only a quick check. The backend must check the file again.

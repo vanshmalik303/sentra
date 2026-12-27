@@ -1,25 +1,23 @@
 import { cookies } from "next/headers";
-import { askBackend, getOwner, OWNER_COOKIE } from "@/lib/api";
+import { askBackend, getOwner, getVisitorIp, OWNER_COOKIE, scannerIsDown } from "@/lib/api";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-// The browser sends the APK here, and we pass it on to the backend without keeping it.
+// The browser sends the APK here, or its name in Vercel Blob. We pass it on without keeping it.
 export async function POST(request: Request) {
   const owner = (await getOwner()) ?? crypto.randomUUID();
-
-  const visitorIp = request.headers.get("x-real-ip"); // Railway adds this. The scan limit uses it.
+  const isInStorage = request.headers.get("content-type") === "application/json";
 
   let response: Response;
   try {
-    response = await askBackend("/scans", owner, {
+    response = await askBackend(isInStorage ? "/scans/from-upload" : "/scans", owner, {
       method: "POST",
-      headers: visitorIp ? { "X-Visitor-IP": visitorIp } : undefined,
+      headers: isInStorage ? { "Content-Type": "application/json" } : getVisitorIp(request),
       body: request.body,
       duplex: "half", // Needed to send a file on while it is still arriving.
     } as RequestInit);
   } catch (error) {
-    console.error(error);
-    return Response.json({ detail: "The scanner is not available. Please try again later." }, { status: 503 });
+    return scannerIsDown(error);
   }
 
   if (response.ok) {

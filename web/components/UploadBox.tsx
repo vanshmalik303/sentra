@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { getFileProblem, showFileSize } from "@/lib/apk-file";
+import { scanFile } from "@/lib/upload";
 
-export function UploadBox() {
+export function UploadBox({ usesStorage }: { usesStorage: boolean }) {
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -20,17 +21,19 @@ export function UploadBox() {
   }
 
   async function startScan() {
+    if (!file) return;
     setProblem(null);
     setIsScanning(true);
     try {
-      const response = await fetch("/api/scans", { method: "POST", body: file });
+      const response = await scanFile(file, usesStorage);
       const answer = await response.json();
       if (response.ok) {
         router.push(`/scans/${answer.id}`);
         return; // Keep showing "Scanning" until the report opens.
       }
       setProblem(answer.detail);
-    } catch {
+    } catch (error) {
+      console.error(error);
       setProblem("The upload did not work. Check your connection and try again.");
     }
     setIsScanning(false);

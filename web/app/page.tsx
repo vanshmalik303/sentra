@@ -11,7 +11,7 @@ export default function HomePage() {
         Sentra checks your Android app and explains how to fix each problem it finds.
       </p>
 
-      <UploadBox />
+      <UploadBox usesStorage={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
 
       <p className="mt-4 text-sm text-muted">
         Only use apps that you own or have permission to test.

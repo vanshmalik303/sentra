@@ -35,7 +35,7 @@ flowchart LR
     B -->|APK file| C[Scanner API<br/>FastAPI]
     C -->|starts| D[Scan process<br/>1 GB and 60 seconds at most]
     D -->|report| C
-    C -->|saves| E[(SQLite)]
+    C -->|saves| E[(SQLite, or<br/>Postgres online)]
 ```
 
 - **The app is only read.** Sentra never installs or runs it.

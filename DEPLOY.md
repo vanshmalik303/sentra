@@ -1,33 +1,37 @@
-# Put Sentra online with Railway
+# Put Sentra online with Vercel
 
-Sentra runs as two services in one Railway project. People can only reach the website. The website talks to the scanner over Railway's private network.
+`vercel.json` runs the website and the scanner in one Vercel project. People can only reach the website. The website talks to the scanner over a private link.
 
-Start with an empty project, and add both services from this GitHub repository.
+Online, Sentra also needs two kinds of storage:
 
-## 1. The scanner
+- **Vercel Blob** holds each APK until its scan is done. Vercel does not let a website receive files over 4.5 MB, so the browser puts the APK here.
+- **Postgres** holds the reports and the scan limits.
 
-1. Name the service `scanner`. The website uses this name to find it.
-2. Set **Root Directory** to `/backend`. Railway then uses the `Dockerfile` there.
-3. Attach a **volume** with the mount path `/data`. The reports are saved there.
-4. Do **not** give this service a public domain. It trusts everything it is told, so only the website may reach it.
-5. Two scans can run at once, and each can use up to 1 GB of memory. Give the service 2.5 GB if your plan allows it.
+## Steps
 
-## 2. The website
+1. Log in and connect this folder to a new project:
 
-1. Name the service `web`.
-2. Set **Root Directory** to `/web`.
-3. Add this variable:
-
-   ```
-   BACKEND_URL=http://scanner.railway.internal:8000
+   ```bash
+   npx vercel@latest login
+   npx vercel@latest link
    ```
 
-4. Under **Networking**, generate a public domain.
+2. In the project, open **Storage** and create a **Blob** store. Choose **Private**, and turn on **Add a read-write token env var to this connection**.
+3. In **Storage**, create a **Neon** Postgres database and connect it to the project.
+4. Check that the project now has the variables `BLOB_READ_WRITE_TOKEN` and `DATABASE_URL`.
+5. Put it online:
 
-## 3. Check that it works
+   ```bash
+   npx vercel@latest deploy --prod
+   ```
 
-1. Open the public address and scan an app.
-2. Open **My scans** and check that the report is there.
-3. Redeploy `scanner`, then check that the report is still there. If it is gone, the volume is missing.
+Create the storage before you deploy. If you add it later, deploy again.
 
-Each visitor can run 10 scans an hour. To change that, edit `MAX_SCANS` in `backend/scan_limit.py`.
+## Check that it works
+
+1. Scan an app that is bigger than 5 MB. This shows that Blob works.
+2. Open **My scans** and check that the report is there. This shows that Postgres works.
+
+## Limits
+
+One visitor can run 10 scans an hour, and everyone together can run 30 a day. The daily limit keeps Sentra inside the free plan: Vercel locks the Blob storage for 30 days after 2,000 operations in a month. To change the limits, edit `backend/scan_limit.py`.

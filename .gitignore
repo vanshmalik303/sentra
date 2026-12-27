@@ -23,3 +23,7 @@ next-env.d.ts
 
 # Mac
 .DS_Store
+
+# Vercel settings and secrets
+.vercel/
+.env*
