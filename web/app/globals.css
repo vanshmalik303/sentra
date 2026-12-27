@@ -9,6 +9,7 @@
   --muted: #55625f;
   --line: #d8dfdc;
   --accent: #0f766e;
+  --danger: #b42318;
 }
 
 /* Dark theme */
@@ -20,6 +21,7 @@
   --muted: #9aa8a4;
   --line: #2b3532;
   --accent: #4fd1b5;
+  --danger: #f97066;
 }
 
 /* Lets us write classes like bg-page, text-muted and border-line */
@@ -30,6 +32,7 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
+  --color-danger: var(--danger);
 }
 
 /* Shows keyboard users where they are */
