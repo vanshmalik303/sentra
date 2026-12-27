@@ -1,6 +1,11 @@
 # Installed packages
 node_modules/
 
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
 # Files made by Next.js
 .next/
 next-env.d.ts
