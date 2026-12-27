@@ -6,6 +6,9 @@ node_modules/
 __pycache__/
 .pytest_cache/
 
+# Saved reports
+backend/sentra.db
+
 # Files made by Next.js
 .next/
 next-env.d.ts
