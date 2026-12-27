@@ -10,6 +10,9 @@
   --line: #d8dfdc;
   --accent: #0f766e;
   --danger: #b42318;
+  --high: #b54708;
+  --medium: #856000;
+  --low: #1d5fa8;
 }
 
 /* Dark theme */
@@ -22,6 +25,9 @@
   --line: #2b3532;
   --accent: #4fd1b5;
   --danger: #f97066;
+  --high: #fb923c;
+  --medium: #facc15;
+  --low: #7ab8f5;
 }
 
 /* Lets us write classes like bg-page, text-muted and border-line */
@@ -33,6 +39,9 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
+  --color-high: var(--high);
+  --color-medium: var(--medium);
+  --color-low: var(--low);
 }
 
 /* Shows keyboard users where they are */

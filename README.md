@@ -6,7 +6,7 @@ This project is in progress. The scanner is not built yet.
 
 ## Run the website
 
-You need Node.js 20.9 or newer.
+You need Node.js 22.12 or newer.
 
 ```bash
 cd web
