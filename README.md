@@ -21,5 +21,6 @@ Then open http://localhost:3000.
 ```bash
 cd web
 npm run lint
+npm test
 npm run build
 ```
