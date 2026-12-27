@@ -50,7 +50,7 @@ def check_zip_file(path):
         raise BadApkError("This file is not an APK. It has no AndroidManifest.xml.")
 
     # A small ZIP file can unpack into a huge one and fill the memory.
-    # shortcut: a file can lie about its unpacked size, the memory limit in task 15 stops those
+    # A file can lie about its unpacked size. The memory limit in safe_scan.py stops those.
     unpacked_size = sum(file.file_size for file in files)
     if unpacked_size > MAX_UNPACKED_SIZE:
         raise BadApkError("This APK is too big when it is unpacked.")

@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 
 from scanner.open_apk import BadApkError
-from scanner.report import scan_apk
+from scanner.safe_scan import scan_safely
 
 MAX_UPLOAD_SIZE = 50 * 1024 * 1024  # The website checks the same limit in web/lib/apk-file.ts.
 
@@ -26,6 +26,6 @@ async def create_scan(request: Request):
         file.flush()
 
         try:
-            return await run_in_threadpool(scan_apk, file.name)
+            return await run_in_threadpool(scan_safely, file.name)
         except BadApkError as error:
             raise HTTPException(422, str(error)) from error

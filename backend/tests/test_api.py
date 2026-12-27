@@ -23,7 +23,7 @@ def test_scans_the_upload_and_deletes_it(client, monkeypatch):
             seen["content"] = file.read()
         return REPORT
 
-    monkeypatch.setattr(api, "scan_apk", fake_scan)
+    monkeypatch.setattr(api, "scan_safely", fake_scan)
     response = client.post("/scans", content=b"the apk")
 
     assert response.status_code == 200
