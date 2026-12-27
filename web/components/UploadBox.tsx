@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { getFileProblem, showFileSize } from "@/lib/apk-file";
 
 export function UploadBox() {
@@ -41,32 +41,44 @@ export function UploadBox() {
     setProblem(null);
   }
 
-  function dropFile(event: React.DragEvent) {
+  const dragOver = useEffectEvent((event: DragEvent) => {
+    if (!event.dataTransfer?.types.includes("Files")) return; // Text or a link, not a file.
+    event.preventDefault(); // Tells the browser that files can be dropped here.
+    setIsDragging(!isScanning);
+  });
+
+  const dropFile = useEffectEvent((event: DragEvent) => {
+    if (!event.dataTransfer?.types.includes("Files")) return;
     event.preventDefault(); // Stops the browser from opening the file.
     setIsDragging(false);
-    chooseFile(event.dataTransfer.files[0]);
-  }
+    if (!isScanning) chooseFile(event.dataTransfer.files[0]);
+  });
 
-  function dragOver(event: React.DragEvent) {
-    event.preventDefault(); // Tells the browser that files can be dropped here.
-    setIsDragging(true);
-  }
+  const dragLeave = useEffectEvent((event: DragEvent) => {
+    if (!event.relatedTarget) setIsDragging(false); // The file left the window.
+  });
+
+  // We listen on the whole window, so a file that misses the box still works.
+  useEffect(() => {
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    window.addEventListener("dragover", (event) => dragOver(event), { signal });
+    window.addEventListener("drop", (event) => dropFile(event), { signal });
+    window.addEventListener("dragleave", (event) => dragLeave(event), { signal });
+    return () => listeners.abort();
+  }, []);
 
   return (
     // aria-live makes screen readers read out the changes in this box.
-    <div aria-live="polite" className="max-w-2xl">
+    <div
+      aria-live="polite"
+      className={`max-w-2xl rounded-xl ${isDragging ? "outline-2 outline-offset-4 outline-accent" : ""}`}
+    >
       {file ? (
         <ChosenFile file={file} isScanning={isScanning} onRemove={removeFile} onScan={startScan} />
       ) : (
-        <label
-          onDrop={dropFile}
-          onDragOver={dragOver}
-          onDragLeave={() => setIsDragging(false)}
-          className={`flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed bg-card px-6 py-14 text-center hover:border-accent has-focus-visible:border-accent ${
-            isDragging ? "border-accent" : "border-line"
-          }`}
-        >
-          <span className="text-lg font-semibold">Drop your APK here</span>
+        <label className="flex cursor-pointer flex-col items-center rounded-xl border-2 border-dashed border-line bg-card px-6 py-14 text-center hover:border-accent has-focus-visible:border-accent">
+          <span className="text-lg font-semibold">Drop your APK anywhere on this page</span>
           <span className="mt-1 text-sm text-muted">One .apk file, up to 50 MB</span>
           <span className="mt-6 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-page">
             Choose a file
