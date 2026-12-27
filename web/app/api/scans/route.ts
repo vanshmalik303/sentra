@@ -7,10 +7,13 @@ const ONE_YEAR = 60 * 60 * 24 * 365;
 export async function POST(request: Request) {
   const owner = (await getOwner()) ?? crypto.randomUUID();
 
+  const visitorIp = request.headers.get("x-real-ip"); // Railway adds this. The scan limit uses it.
+
   let response: Response;
   try {
     response = await askBackend("/scans", owner, {
       method: "POST",
+      headers: visitorIp ? { "X-Visitor-IP": visitorIp } : undefined,
       body: request.body,
       duplex: "half", // Needed to send a file on while it is still arriving.
     } as RequestInit);

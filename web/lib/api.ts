@@ -9,7 +9,11 @@ const BACKEND = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 export const OWNER_COOKIE = "sentra-owner";
 
 export async function askBackend(path: string, owner: string, options?: RequestInit) {
-  return fetch(BACKEND + path, { ...options, cache: "no-store", headers: { "X-Owner": owner } });
+  return fetch(BACKEND + path, {
+    ...options,
+    cache: "no-store",
+    headers: { ...options?.headers, "X-Owner": owner },
+  });
 }
 
 export async function getOwner() {

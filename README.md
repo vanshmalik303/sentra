@@ -45,3 +45,7 @@ npm run lint
 npm test
 npm run build
 ```
+
+## Put it online
+
+See [DEPLOY.md](DEPLOY.md).

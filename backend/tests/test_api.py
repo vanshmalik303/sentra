@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 import api
 import database
+import scan_limit
 
 REPORT = {"appName": "Demo", "packageName": "com.example.demo", "version": "1.0",
           "scannedAt": "2026-12-27", "score": 85, "findings": [{"id": "debug-mode"}]}
@@ -82,3 +83,21 @@ def test_deletes_a_report(client, scan_id):
 def test_nobody_else_can_delete_the_report(client, scan_id):
     assert client.delete(f"/scans/{scan_id}", headers=SOMEONE_ELSE).status_code == 404
     assert client.get(f"/scans/{scan_id}", headers=ME).status_code == 200
+
+
+def test_limits_the_scans_of_one_visitor(client, monkeypatch):
+    now = [0]
+    monkeypatch.setattr(api, "scan_safely", lambda path: REPORT)
+    monkeypatch.setattr(scan_limit, "scan_times", {})
+    monkeypatch.setattr(scan_limit.time, "monotonic", lambda: now[0])
+
+    def scan(ip):
+        return client.post("/scans", content=b"the apk", headers={**ME, "X-Visitor-IP": ip}).status_code
+
+    assert [scan("1.1.1.1") for _ in range(scan_limit.MAX_SCANS)] == [201] * scan_limit.MAX_SCANS
+    assert scan("1.1.1.1") == 429
+    assert scan("2.2.2.2") == 201
+
+    now[0] = scan_limit.ONE_HOUR
+    assert scan("1.1.1.1") == 201
+    assert list(scan_limit.scan_times) == ["1.1.1.1"]  # Old visitors are forgotten.
