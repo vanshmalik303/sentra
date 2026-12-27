@@ -6,6 +6,7 @@ from pathlib import Path
 from scanner.checks import run_checks
 from scanner.open_apk import BadApkError, get_app_info, get_network_rules, open_apk
 from scanner.secrets import check_secrets
+from scanner.signing import check_signing
 
 
 def main():
@@ -26,7 +27,7 @@ def main():
     print(f"Package: {app['packageName']}")
     print(f"Version: {app['version']}")
 
-    findings = run_checks(apk.get_android_manifest_xml(), get_network_rules(apk)) + check_secrets(apk)
+    findings = run_checks(apk.get_android_manifest_xml(), get_network_rules(apk)) + check_secrets(apk) + check_signing(apk)
     print(f"\nProblems found: {len(findings)}")
     for finding in findings:
         print(f"\n[{finding['severity'].upper()}] {finding['title']}")
