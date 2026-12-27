@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { DeleteButton } from "@/components/DeleteButton";
 import { ReportView } from "@/components/ReportView";
 import { getReport } from "@/lib/api";
 
@@ -19,6 +20,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         </p>
       )}
       <ReportView report={report} />
+      {id !== "sample" && <DeleteButton id={id} />}
     </>
   );
 }

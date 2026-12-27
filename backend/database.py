@@ -45,3 +45,10 @@ def get_scans(owner):
         del report["findings"]
         scans.append({"id": scan_id, **report})
     return scans
+
+
+def delete_report(owner, scan_id):
+    """Returns False if there was nothing to delete."""
+    with closing(connect()) as connection, connection:
+        result = connection.execute("DELETE FROM scans WHERE id = ? AND owner = ?", (scan_id, owner))
+    return result.rowcount == 1

@@ -71,3 +71,14 @@ def test_nobody_else_can_see_the_report(client, scan_id):
     assert client.get(f"/scans/{scan_id}", headers=SOMEONE_ELSE).status_code == 404
     assert client.get("/scans", headers=SOMEONE_ELSE).json() == []
     assert client.get("/scans").status_code == 422  # No owner at all.
+
+
+def test_deletes_a_report(client, scan_id):
+    assert client.delete(f"/scans/{scan_id}", headers=ME).status_code == 204
+    assert client.get(f"/scans/{scan_id}", headers=ME).status_code == 404
+    assert client.delete(f"/scans/{scan_id}", headers=ME).status_code == 404
+
+
+def test_nobody_else_can_delete_the_report(client, scan_id):
+    assert client.delete(f"/scans/{scan_id}", headers=SOMEONE_ELSE).status_code == 404
+    assert client.get(f"/scans/{scan_id}", headers=ME).status_code == 200

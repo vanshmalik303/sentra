@@ -52,3 +52,9 @@ def read_scan(scan_id: str, owner: Owner):
     if report is None:
         raise HTTPException(404, "Report not found.")
     return report
+
+
+@app.delete("/scans/{scan_id}", status_code=204)
+def delete_scan(scan_id: str, owner: Owner):
+    if not database.delete_report(owner, scan_id):
+        raise HTTPException(404, "Report not found.")
