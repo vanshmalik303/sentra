@@ -13,7 +13,7 @@ Small tasks, done in order. Each one gets its own commit.
 ## Scanner
 
 - [x] 6. Open an APK safely and read its name, package and version
-- [ ] 7. Check debug mode, backups and old Android versions
+- [x] 7. Check debug mode, backups and old Android versions
 - [ ] 8. Check for unencrypted HTTP, including the network security file
 - [ ] 9. Check for screens and services that other apps can open
 - [ ] 10. Check for sensitive permissions

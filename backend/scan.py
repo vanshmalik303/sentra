@@ -3,6 +3,7 @@
 import sys
 from pathlib import Path
 
+from scanner.checks import run_checks
 from scanner.open_apk import BadApkError, get_app_info, open_apk
 
 
@@ -23,6 +24,13 @@ def main():
     print(f"App:     {app['appName']}")
     print(f"Package: {app['packageName']}")
     print(f"Version: {app['version']}")
+
+    findings = run_checks(apk.get_android_manifest_xml())
+    print(f"\nProblems found: {len(findings)}")
+    for finding in findings:
+        print(f"\n[{finding['severity'].upper()}] {finding['title']}")
+        print(f"  Proof: {finding['proof']}")
+        print(f"  Fix:   {finding['howToFix']}")
 
 
 if __name__ == "__main__":
