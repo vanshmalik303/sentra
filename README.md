@@ -28,6 +28,12 @@ pip install -r requirements.txt
 python scan.py path/to/app.apk
 ```
 
+To run the API instead of a single scan:
+
+```bash
+uvicorn api:app --reload
+```
+
 ## Check the code
 
 ```bash

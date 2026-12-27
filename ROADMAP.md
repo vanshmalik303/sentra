@@ -23,7 +23,7 @@ Small tasks, done in order. Each one gets its own commit.
 
 ## Backend
 
-- [ ] 14. Add an API that accepts an APK and returns a report
+- [x] 14. Add an API that accepts an APK and returns a report
 - [ ] 15. Run each scan with a memory and time limit
 - [ ] 16. Save reports, and delete each APK after its scan
 
