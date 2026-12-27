@@ -5,6 +5,18 @@ OLDEST_SAFE_SDK = 24  # Android 7
 HTTP_OFF_SDK = 28  # Apps made for Android 9 or higher do not allow HTTP by default.
 THIS_PHONE = {"localhost", "127.0.0.1", "10.0.2.2"}  # Traffic to these never leaves the phone.
 
+# Permissions that reach private data or give an app unusual power over the phone.
+SENSITIVE_PERMISSIONS = {
+    "ACCESS_BACKGROUND_LOCATION", "ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION",
+    "ANSWER_PHONE_CALLS", "BLUETOOTH_SCAN", "BODY_SENSORS", "BODY_SENSORS_BACKGROUND",
+    "CALL_PHONE", "CAMERA", "GET_ACCOUNTS", "MANAGE_EXTERNAL_STORAGE", "PROCESS_OUTGOING_CALLS",
+    "QUERY_ALL_PACKAGES", "READ_CALENDAR", "READ_CALL_LOG", "READ_CONTACTS", "READ_EXTERNAL_STORAGE",
+    "READ_MEDIA_AUDIO", "READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO", "READ_PHONE_NUMBERS",
+    "READ_PHONE_STATE", "READ_SMS", "RECEIVE_MMS", "RECEIVE_SMS", "RECORD_AUDIO",
+    "REQUEST_INSTALL_PACKAGES", "SEND_SMS", "SYSTEM_ALERT_WINDOW", "WRITE_CALENDAR",
+    "WRITE_CALL_LOG", "WRITE_CONTACTS", "WRITE_EXTERNAL_STORAGE", "WRITE_SETTINGS",
+}
+
 
 def run_checks(manifest, network_rules):
     findings = []
@@ -183,6 +195,26 @@ def is_start_screen(part):
     return False
 
 
+def check_permissions(manifest):
+    requested = {
+        (get(item, "name") or "").removeprefix("android.permission.")
+        for item in manifest.iterchildren("uses-permission", "uses-permission-sdk-23")
+    }
+    found = sorted(requested & SENSITIVE_PERMISSIONS)
+    if not found:
+        return []
+    return [{
+        "id": "sensitive-permissions",
+        "title": "The app asks for sensitive permissions",
+        "severity": "info",
+        "affectedPart": "Permissions",
+        "proof": ", ".join(found),
+        "whyItMatters": "If the app is attacked, these permissions give access to more private data or more control of the phone.",
+        "howToFix": "Remove every permission that the app does not need.",
+        "owaspGroup": "M6: Inadequate Privacy Controls",
+    }]
+
+
 def make_http_finding(severity, affected_part, proof):
     return {
         "id": "unencrypted-http",
@@ -221,4 +253,4 @@ def find_http_domains(rules, inherited):
     return domains
 
 
-ALL_CHECKS = [check_debug_mode, check_backup, check_old_android, check_open_parts]
+ALL_CHECKS = [check_debug_mode, check_backup, check_old_android, check_open_parts, check_permissions]

@@ -133,3 +133,19 @@ def test_open_parts_share_one_finding_that_names_them():
     parts = '<activity android:name="A" android:exported="true" /><service android:name="S" android:exported="true" />'
     [finding] = find(parts=parts)
     assert finding["affectedPart"] == "A (activity), S (service)"
+
+
+def test_sensitive_permissions_are_listed_once():
+    permissions = """
+        <uses-permission android:name="android.permission.INTERNET" />
+        <uses-permission android:name="android.permission.CAMERA" />
+        <uses-permission-sdk-23 android:name="android.permission.CAMERA" />
+        <uses-permission android:name="android.permission.READ_SMS" />
+        <uses-permission android:name="com.example.CAMERA" />
+    """
+    [finding] = find(sdk=SAFE_SDK + permissions)
+    assert (finding["id"], finding["proof"]) == ("sensitive-permissions", "CAMERA, READ_SMS")
+
+
+def test_normal_permissions_are_fine():
+    assert find_ids(sdk=SAFE_SDK + '<uses-permission android:name="android.permission.INTERNET" />') == []

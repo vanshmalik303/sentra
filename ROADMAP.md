@@ -16,7 +16,7 @@ Small tasks, done in order. Each one gets its own commit.
 - [x] 7. Check debug mode, backups and old Android versions
 - [x] 8. Check for unencrypted HTTP, including the network security file
 - [x] 9. Check for screens and services that other apps can open
-- [ ] 10. Check for sensitive permissions
+- [x] 10. Check for sensitive permissions
 - [ ] 11. Check for passwords and API keys left in the app
 - [ ] 12. Check how the app is signed
 - [ ] 13. Work out the score and build the full report
