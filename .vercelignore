@@ -1,0 +1,13 @@
+# Only on your computer
+.claude
+backend/sentra.db
+backend/.venv
+node_modules
+.next
+__pycache__
+.pytest_cache
+.env*
+*.apk
+
+# Not needed online
+docs

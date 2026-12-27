@@ -32,4 +32,4 @@ Small tasks, done in order. Each one gets its own commit.
 - [x] 17. Connect the website to the backend
 - [x] 18. Let people delete a report
 - [x] 19. Test everything with real apps and fix what breaks
-- [ ] 20. Put Sentra online
+- [x] 20. Put Sentra online

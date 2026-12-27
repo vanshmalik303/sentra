@@ -27,6 +27,8 @@ Online, Sentra also needs two kinds of storage:
 
 Create the storage before you deploy. If you add it later, deploy again.
 
+A push to GitHub does not update the site. Run step 5 again after a change, or install [Vercel's GitHub app](https://github.com/apps/vercel) and connect the repository in the project settings.
+
 ## Check that it works
 
 1. Scan an app that is bigger than 5 MB. This shows that Blob works.

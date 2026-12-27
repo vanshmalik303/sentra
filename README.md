@@ -2,6 +2,8 @@
 
 **Find security problems in an Android app before you release it.**
 
+**[Try it online](https://sentra-tan-seven.vercel.app)** or look at a [sample report](https://sentra-tan-seven.vercel.app/scans/sample).
+
 Drop an APK file on the page. Sentra reads it, gives it a score, and explains each problem: where it is, the proof, why it matters and how to fix it.
 
 ![A Sentra report that gives the app InsecureBankv2 28 out of 100](docs/report.jpg)
