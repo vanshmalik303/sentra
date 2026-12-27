@@ -1,0 +1,17 @@
+# Installed packages
+node_modules/
+
+# Files made by Next.js
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Passwords and keys
+.env*
+!.env.example
+
+# Android apps used for testing
+*.apk
+
+# Mac
+.DS_Store
