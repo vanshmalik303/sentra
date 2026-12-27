@@ -25,6 +25,8 @@ def open_apk(path):
 
     if not apk.is_valid_APK():
         raise BadApkError("This APK is damaged and cannot be read.")
+    if apk.get_android_manifest_xml().find("application") is None:
+        raise BadApkError("This APK has no app inside it.")
     return apk
 
 

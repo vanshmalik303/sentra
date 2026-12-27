@@ -2,6 +2,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from lxml import etree
 
 from scanner import open_apk as scanner
 from scanner.open_apk import BadApkError, get_app_info, open_apk
@@ -59,6 +60,23 @@ def test_refuses_a_file_that_unpacks_too_big(tmp_path, monkeypatch):
     monkeypatch.setattr(scanner, "MAX_UNPACKED_SIZE", 100)
     path = make_zip(tmp_path / "huge.apk", {"AndroidManifest.xml": "x", "big.txt": "0" * 101})
     with pytest.raises(BadApkError, match="too big"):
+        open_apk(path)
+
+
+def test_refuses_an_apk_without_an_app(tmp_path, monkeypatch):
+    class ApkWithoutApp:
+        def __init__(self, path):
+            pass
+
+        def is_valid_APK(self):
+            return True
+
+        def get_android_manifest_xml(self):
+            return etree.fromstring("<manifest />")
+
+    monkeypatch.setattr(scanner, "APK", ApkWithoutApp)
+    path = make_zip(tmp_path / "theme.apk", {"AndroidManifest.xml": "x"})
+    with pytest.raises(BadApkError, match="no app inside"):
         open_apk(path)
 
 
