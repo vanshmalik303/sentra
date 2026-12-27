@@ -3,7 +3,10 @@
 import zipfile
 
 from androguard.core.apk import APK
+from androguard.core.axml import AXMLPrinter
 from loguru import logger
+
+from scanner.checks import ANDROID
 
 ONE_MB = 1024 * 1024
 MAX_UNPACKED_SIZE = 500 * ONE_MB
@@ -51,6 +54,22 @@ def check_zip_file(path):
     unpacked_size = sum(file.file_size for file in files)
     if unpacked_size > MAX_UNPACKED_SIZE:
         raise BadApkError("This APK is too big when it is unpacked.")
+
+
+def get_network_rules(apk):
+    """Read the app's network security file. Returns None if there is none, or if it cannot be read."""
+    link = apk.get_android_manifest_xml().find("application").get(ANDROID + "networkSecurityConfig")
+    if link is None:
+        return None
+
+    try:
+        # The link looks like "@7F150003", the number of a file inside the APK.
+        # shortcut: only the first version of the file is read, read them all if apps vary it by Android version
+        _, file_name = apk.get_android_resources().get_resolved_res_configs(int(link[1:], 16))[0]
+        rules = AXMLPrinter(apk.get_file(file_name)).get_xml_obj()
+    except Exception:  # A broken file should not stop the whole scan.
+        return None
+    return rules if rules is not None and rules.tag == "network-security-config" else None
 
 
 def get_app_info(apk):
