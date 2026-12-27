@@ -1,8 +1,12 @@
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
-      <h1 className="text-4xl font-bold">Sentra</h1>
-      <p>Find security problems in your Android app before you release it.</p>
-    </main>
+    <>
+      <h1 className="max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">
+        Find security problems before you release.
+      </h1>
+      <p className="mt-4 max-w-xl text-muted sm:text-lg">
+        Sentra will check your Android app and explain how to fix each problem it finds.
+      </p>
+    </>
   );
 }
