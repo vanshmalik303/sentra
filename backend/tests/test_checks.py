@@ -7,10 +7,10 @@ SAFE_APP = 'android:allowBackup="false"'
 SAFE_SDK = '<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />'
 
 
-def find(app=SAFE_APP, sdk=SAFE_SDK, network_rules=None):
+def find(app=SAFE_APP, sdk=SAFE_SDK, network_rules=None, parts=""):
     manifest = etree.fromstring(
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
-        f"{sdk}<application {app} /></manifest>"
+        f"{sdk}<application {app}>{parts}</application></manifest>"
     )
     return run_checks(manifest, network_rules)
 
@@ -96,3 +96,40 @@ def test_http_only_inside_the_phone_is_fine():
 
 def test_says_so_when_the_network_file_cannot_be_read():
     assert find_with_rules(None) == [("network-rules-not-read", "info", "Whole app")]
+
+
+FILTER = '<intent-filter><action android:name="com.example.OPEN" /></intent-filter>'
+START_FILTER = """<intent-filter>
+    <action android:name="android.intent.action.MAIN" />
+    <category android:name="android.intent.category.LAUNCHER" />
+</intent-filter>"""
+VERY_OLD_TARGET = '<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="16" />'
+
+
+@pytest.mark.parametrize(
+    "part, expected",
+    [
+        ('<activity android:name="A" android:exported="true" />', ["open-to-other-apps"]),
+        ('<activity android:name="A" android:exported="false" />', []),
+        ('<activity android:name="A" />', []),
+        (f'<service android:name="S">{FILTER}</service>', ["open-to-other-apps"]),
+        (f'<activity android:name="Start" android:exported="true">{START_FILTER}</activity>', []),
+        ('<receiver android:name="R" android:exported="true" android:permission="p" />', []),
+        ('<service android:name="S" android:exported="true" android:enabled="false" />', []),
+        ('<provider android:name="P" android:exported="true" />', ["open-data"]),
+        ('<provider android:name="P" android:exported="true" android:readPermission="p" />', ["open-data"]),
+        ('<provider android:name="P" />', []),
+    ],
+)
+def test_parts_open_to_other_apps(part, expected):
+    assert find_ids(parts=part) == expected
+
+
+def test_providers_were_open_by_default_in_very_old_apps():
+    assert "open-data" in find_ids(parts='<provider android:name="P" />', sdk=VERY_OLD_TARGET)
+
+
+def test_open_parts_share_one_finding_that_names_them():
+    parts = '<activity android:name="A" android:exported="true" /><service android:name="S" android:exported="true" />'
+    [finding] = find(parts=parts)
+    assert finding["affectedPart"] == "A (activity), S (service)"

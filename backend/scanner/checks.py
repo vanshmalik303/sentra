@@ -80,7 +80,7 @@ def check_old_android(manifest):
 def check_http(manifest, network_rules):
     """Android 7 and higher follow the network security file, and ignore the manifest setting if there is one."""
     app = manifest.find("application")
-    on_by_default = is_http_on_by_default(manifest)
+    on_by_default = get_target_sdk(manifest) < HTTP_OFF_SDK
 
     if get(app, "networkSecurityConfig") is None:
         setting = get(app, "usesCleartextTraffic")
@@ -114,6 +114,75 @@ def check_http(manifest, network_rules):
     return []
 
 
+def check_open_parts(manifest):
+    """Finds the parts of the app (screens, services and so on) that every other app can use."""
+    app = manifest.find("application")
+    target_sdk = get_target_sdk(manifest)
+    open_parts = [
+        part
+        for part in app.iterchildren("activity", "activity-alias", "service", "receiver", "provider")
+        if is_open(part, target_sdk) and not is_protected(part, app) and not is_start_screen(part)
+    ]
+    stores = [get(part, "name") or "(no name)" for part in open_parts if part.tag == "provider"]
+    others = [f'{get(part, "name") or "(no name)"} ({part.tag})' for part in open_parts if part.tag != "provider"]
+
+    findings = []
+    if stores:
+        findings.append({
+            "id": "open-data",
+            "title": "Other apps can reach the app's stored data",
+            "severity": "high",
+            "affectedPart": ", ".join(stores),
+            "proof": f"{len(stores)} content provider(s) can be used by any app without a permission",
+            "whyItMatters": "A harmful app on the same phone could read or change the data these providers share.",
+            "howToFix": 'Set android:exported="false", or protect the provider with a permission.',
+            "owaspGroup": "M8: Security Misconfiguration",
+        })
+    if others:
+        findings.append({
+            "id": "open-to-other-apps",
+            "title": "Other apps can open parts of this app",
+            "severity": "medium",
+            "affectedPart": ", ".join(others),
+            "proof": f"{len(others)} part(s) can be used by any app without a permission",
+            "whyItMatters": "A harmful app on the same phone could open these directly and skip the normal steps. Some may be open on purpose, so check each one.",
+            "howToFix": 'Set android:exported="false" if other apps do not need the part. Otherwise protect it with a permission.',
+            "owaspGroup": "M8: Security Misconfiguration",
+        })
+    return findings
+
+
+def is_open(part, target_sdk):
+    if get(part, "enabled") == "false":
+        return False
+    exported = get(part, "exported")
+    if exported is not None:
+        return exported == "true"
+    # It is not written in the manifest, so we use Android's default.
+    if part.tag == "provider":
+        return target_sdk < 17
+    return part.find("intent-filter") is not None
+
+
+# shortcut: any permission counts as protection, check how strict it is if weak ones turn up in real apps
+def is_protected(part, app):
+    permission = get(part, "permission") or get(app, "permission")
+    if part.tag == "provider":
+        can_read = get(part, "readPermission") or permission
+        can_write = get(part, "writePermission") or permission
+        return bool(can_read and can_write)
+    return bool(permission)
+
+
+def is_start_screen(part):
+    """The screen that opens from the home screen must be open to other apps, so it is not a problem."""
+    for intent_filter in part.findall("intent-filter"):
+        names = [get(item, "name") for item in intent_filter]
+        if "android.intent.action.MAIN" in names and "android.intent.category.LAUNCHER" in names:
+            return True
+    return False
+
+
 def make_http_finding(severity, affected_part, proof):
     return {
         "id": "unencrypted-http",
@@ -127,12 +196,13 @@ def make_http_finding(severity, affected_part, proof):
     }
 
 
-def is_http_on_by_default(manifest):
+def get_target_sdk(manifest):
     uses_sdk = manifest.find("uses-sdk")
     if uses_sdk is None:
-        return True
+        return 1
     target_sdk = get(uses_sdk, "targetSdkVersion") or get(uses_sdk, "minSdkVersion") or "1"
-    return target_sdk.isdecimal() and int(target_sdk) < HTTP_OFF_SDK
+    # A name instead of a number means a preview, which is newer than every number.
+    return int(target_sdk) if target_sdk.isdecimal() else 10_000
 
 
 def allows_http(rules, inherited):
@@ -151,4 +221,4 @@ def find_http_domains(rules, inherited):
     return domains
 
 
-ALL_CHECKS = [check_debug_mode, check_backup, check_old_android]
+ALL_CHECKS = [check_debug_mode, check_backup, check_old_android, check_open_parts]

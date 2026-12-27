@@ -15,7 +15,7 @@ Small tasks, done in order. Each one gets its own commit.
 - [x] 6. Open an APK safely and read its name, package and version
 - [x] 7. Check debug mode, backups and old Android versions
 - [x] 8. Check for unencrypted HTTP, including the network security file
-- [ ] 9. Check for screens and services that other apps can open
+- [x] 9. Check for screens and services that other apps can open
 - [ ] 10. Check for sensitive permissions
 - [ ] 11. Check for passwords and API keys left in the app
 - [ ] 12. Check how the app is signed
