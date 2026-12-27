@@ -26,10 +26,7 @@ export function ScansList({ scans }: { scans: Scan[] }) {
             className="flex items-center justify-between gap-4 px-5 py-4 hover:underline"
           >
             <div className="min-w-0">
-              <p className="font-semibold wrap-anywhere">
-                {scan.appName}
-                {scan.id === "sample" && " (sample)"}
-              </p>
+              <p className="font-semibold wrap-anywhere">{scan.appName}</p>
               <p className="text-sm text-muted">
                 Version {scan.version}, {showDate(scan.scannedAt)}
               </p>

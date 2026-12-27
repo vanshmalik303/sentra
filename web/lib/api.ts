@@ -1,13 +1,38 @@
+import { cookies } from "next/headers";
 import type { Report, Scan } from "./report";
 import { sampleReport } from "./sample-report";
 
-// Every page gets its data from this file.
-// For now it returns only the sample. Task 17 makes it ask the backend instead.
+// Every page gets its data from this file. It runs only on the server.
+const BACKEND = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
+
+// There are no accounts. A secret cookie remembers which reports belong to this browser.
+export const OWNER_COOKIE = "sentra-owner";
+
+export async function askBackend(path: string, owner: string, options?: RequestInit) {
+  return fetch(BACKEND + path, { ...options, cache: "no-store", headers: { "X-Owner": owner } });
+}
+
+export async function getOwner() {
+  return (await cookies()).get(OWNER_COOKIE)?.value;
+}
 
 export async function getScans(): Promise<Scan[]> {
-  return [{ id: "sample", ...sampleReport }];
+  const owner = await getOwner();
+  if (!owner) return [];
+
+  const response = await askBackend("/scans", owner);
+  if (!response.ok) throw new Error(`The backend answered ${response.status}`);
+  return response.json();
 }
 
 export async function getReport(id: string): Promise<Report | null> {
-  return id === "sample" ? sampleReport : null;
+  if (id === "sample") return sampleReport;
+
+  const owner = await getOwner();
+  if (!owner) return null;
+
+  const response = await askBackend(`/scans/${encodeURIComponent(id)}`, owner);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error(`The backend answered ${response.status}`);
+  return response.json();
 }

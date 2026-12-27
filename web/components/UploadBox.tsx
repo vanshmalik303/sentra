@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getFileProblem, showFileSize } from "@/lib/apk-file";
 
@@ -7,6 +8,8 @@ export function UploadBox() {
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isScanning, setIsScanning] = useState(false);
+  const router = useRouter();
 
   function chooseFile(newFile: File | undefined) {
     if (!newFile) return;
@@ -14,6 +17,28 @@ export function UploadBox() {
     const newProblem = getFileProblem(newFile);
     setProblem(newProblem);
     setFile(newProblem ? null : newFile);
+  }
+
+  async function startScan() {
+    setProblem(null);
+    setIsScanning(true);
+    try {
+      const response = await fetch("/api/scans", { method: "POST", body: file });
+      const answer = await response.json();
+      if (response.ok) {
+        router.push(`/scans/${answer.id}`);
+        return; // Keep showing "Scanning" until the report opens.
+      }
+      setProblem(answer.detail);
+    } catch {
+      setProblem("The upload did not work. Check your connection and try again.");
+    }
+    setIsScanning(false);
+  }
+
+  function removeFile() {
+    setFile(null);
+    setProblem(null);
   }
 
   function dropFile(event: React.DragEvent) {
@@ -31,7 +56,7 @@ export function UploadBox() {
     // aria-live makes screen readers read out the changes in this box.
     <div aria-live="polite" className="max-w-2xl">
       {file ? (
-        <ChosenFile file={file} onRemove={() => setFile(null)} />
+        <ChosenFile file={file} isScanning={isScanning} onRemove={removeFile} onScan={startScan} />
       ) : (
         <label
           onDrop={dropFile}
@@ -60,7 +85,14 @@ export function UploadBox() {
   );
 }
 
-function ChosenFile({ file, onRemove }: { file: File; onRemove: () => void }) {
+type ChosenFileProps = {
+  file: File;
+  isScanning: boolean;
+  onRemove: () => void;
+  onScan: () => void;
+};
+
+function ChosenFile({ file, isScanning, onRemove, onScan }: ChosenFileProps) {
   return (
     <div className="rounded-xl border border-line bg-card p-6">
       <div className="flex items-center justify-between gap-4">
@@ -68,25 +100,27 @@ function ChosenFile({ file, onRemove }: { file: File; onRemove: () => void }) {
           <p className="truncate font-semibold">{file.name}</p>
           <p className="text-sm text-muted">{showFileSize(file.size)}</p>
         </div>
-        <button
-          type="button"
-          onClick={onRemove}
-          className="cursor-pointer rounded-md px-3 py-2 text-sm font-medium text-muted hover:text-text"
-        >
-          Remove
-        </button>
+        {!isScanning && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="cursor-pointer rounded-md px-3 py-2 text-sm font-medium text-muted hover:text-text"
+          >
+            Remove
+          </button>
+        )}
       </div>
 
-      {/* The button starts working when we connect the backend (task 17). */}
       <button
         type="button"
-        disabled
-        className="mt-6 w-full cursor-not-allowed rounded-lg bg-line px-5 py-2.5 text-sm font-semibold text-muted"
+        onClick={onScan}
+        disabled={isScanning}
+        className="mt-6 w-full cursor-pointer rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-page disabled:cursor-wait disabled:bg-line disabled:text-muted"
       >
-        Start scan
+        {isScanning ? "Scanning..." : "Start scan"}
       </button>
       <p className="mt-2 text-center text-sm text-muted">
-        Scanning is not ready yet. Your file has not been uploaded.
+        We delete your file after the scan and keep only the report.
       </p>
     </div>
   );
