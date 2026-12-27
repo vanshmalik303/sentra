@@ -5,7 +5,8 @@ import pytest
 from lxml import etree
 
 from scanner import open_apk as scanner
-from scanner.open_apk import BadApkError, get_app_info, open_apk
+from scanner.checks import ANDROID
+from scanner.open_apk import BadApkError, get_app_info, get_network_rules, open_apk
 
 
 def make_zip(path, files):
@@ -112,3 +113,18 @@ def test_uses_the_package_when_the_name_is_missing():
 
 def test_says_unknown_when_the_version_is_missing():
     assert get_app_info(FakeApk("Shop", None))["version"] == "unknown"
+
+
+@pytest.mark.parametrize("link", [None, "@7F150003", "not a link"])
+def test_network_rules_are_none_when_missing_or_broken(link):
+    class ApkWithoutResources:
+        def get_android_manifest_xml(self):
+            manifest = etree.fromstring("<manifest><application /></manifest>")
+            if link:
+                manifest.find("application").set(ANDROID + "networkSecurityConfig", link)
+            return manifest
+
+        def get_android_resources(self):
+            return None
+
+    assert get_network_rules(ApkWithoutResources()) is None

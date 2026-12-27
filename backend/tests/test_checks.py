@@ -4,15 +4,19 @@ from lxml import etree
 from scanner.checks import run_checks
 
 SAFE_APP = 'android:allowBackup="false"'
-SAFE_SDK = '<uses-sdk android:minSdkVersion="24" />'
+SAFE_SDK = '<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />'
 
 
-def find_ids(app=SAFE_APP, sdk=SAFE_SDK):
+def find(app=SAFE_APP, sdk=SAFE_SDK, network_rules=None):
     manifest = etree.fromstring(
         '<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
         f"{sdk}<application {app} /></manifest>"
     )
-    return [finding["id"] for finding in run_checks(manifest)]
+    return run_checks(manifest, network_rules)
+
+
+def find_ids(**parts):
+    return [finding["id"] for finding in find(**parts)]
 
 
 def test_a_safe_app_has_no_findings():
@@ -31,8 +35,64 @@ def test_backup_is_reported_when_on_or_not_set(app):
 
 @pytest.mark.parametrize("sdk", ['<uses-sdk android:minSdkVersion="23" />', "<uses-sdk />", ""])
 def test_old_android_is_reported_when_low_or_not_set(sdk):
-    assert find_ids(sdk=sdk) == ["old-android"]
+    assert "old-android" in find_ids(sdk=sdk)
 
 
 def test_a_preview_android_version_is_not_old():
     assert find_ids(sdk='<uses-sdk android:minSdkVersion="Baklava" />') == []
+
+
+OLD_TARGET = '<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="27" />'
+
+
+@pytest.mark.parametrize(
+    "setting, sdk, expected",
+    [
+        ('android:usesCleartextTraffic="true"', SAFE_SDK, ["unencrypted-http"]),
+        ('android:usesCleartextTraffic="false"', OLD_TARGET, []),
+        ("", OLD_TARGET, ["unencrypted-http"]),
+        ("", SAFE_SDK, []),
+    ],
+)
+def test_http_without_a_network_file(setting, sdk, expected):
+    assert find_ids(app=f"{SAFE_APP} {setting}", sdk=sdk) == expected
+
+
+def find_with_rules(rules, sdk=SAFE_SDK):
+    # The manifest allows HTTP here, to prove that the file wins.
+    app = f'{SAFE_APP} android:usesCleartextTraffic="true" android:networkSecurityConfig="@7F150003"'
+    if rules is not None:
+        rules = etree.fromstring(f"<network-security-config>{rules}</network-security-config>")
+    return [(f["id"], f["severity"], f["affectedPart"]) for f in find(app=app, sdk=sdk, network_rules=rules)]
+
+
+def test_the_network_file_wins_over_the_manifest():
+    assert find_with_rules("") == []
+    assert find_with_rules("", sdk=OLD_TARGET) == [("unencrypted-http", "high", "Whole app")]
+
+
+def test_http_for_every_website():
+    rules = '<base-config cleartextTrafficPermitted="true" />'
+    assert find_with_rules(rules) == [("unencrypted-http", "high", "Whole app")]
+
+
+def test_http_for_some_domains():
+    rules = """
+        <domain-config cleartextTrafficPermitted="true">
+            <domain>old.example.com</domain>
+            <domain>localhost</domain>
+            <domain-config><domain>inner.example.com</domain></domain-config>
+            <domain-config cleartextTrafficPermitted="false"><domain>safe.example.com</domain></domain-config>
+        </domain-config>
+        <domain-config><domain>normal.example.com</domain></domain-config>
+    """
+    assert find_with_rules(rules) == [("unencrypted-http", "medium", "inner.example.com, old.example.com")]
+
+
+def test_http_only_inside_the_phone_is_fine():
+    rules = '<domain-config cleartextTrafficPermitted="true"><domain>localhost</domain></domain-config>'
+    assert find_with_rules(rules) == []
+
+
+def test_says_so_when_the_network_file_cannot_be_read():
+    assert find_with_rules(None) == [("network-rules-not-read", "info", "Whole app")]
