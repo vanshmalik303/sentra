@@ -46,19 +46,25 @@ def check_debug_mode(manifest):
     }]
 
 
-# shortcut: backup rule files are not read, so an app that leaves out its private files is still reported
+# shortcut: backup rule files are not read, only noticed, read them if people need to know what they allow
 def check_backup(manifest):
-    setting = get(manifest.find("application"), "allowBackup")
+    app = manifest.find("application")
+    setting = get(app, "allowBackup")
     if setting is None:
         proof = "android:allowBackup is not set, and Android allows backups by default"
     elif setting == "true":
         proof = 'android:allowBackup="true"'
     else:
         return []
+
+    severity = "medium"
+    if any((get(app, name) or "").startswith("@") for name in ("fullBackupContent", "dataExtractionRules")):
+        severity = "low"
+        proof += ". The app has its own backup rules, so check that they leave out private files"
     return [{
         "id": "backup-allowed",
         "title": "App data can be copied through backups",
-        "severity": "medium",
+        "severity": severity,
         "affectedPart": "Whole app",
         "proof": proof,
         "whyItMatters": "Saved logins or other private data could end up in a backup and be read outside the app.",
@@ -188,9 +194,10 @@ def is_protected(part, app):
 
 def is_start_screen(part):
     """The screen that opens from the home screen must be open to other apps, so it is not a problem."""
+    launchers = {"android.intent.category.LAUNCHER", "android.intent.category.LEANBACK_LAUNCHER"}  # Phone and TV.
     for intent_filter in part.findall("intent-filter"):
-        names = [get(item, "name") for item in intent_filter]
-        if "android.intent.action.MAIN" in names and "android.intent.category.LAUNCHER" in names:
+        names = {get(item, "name") for item in intent_filter}
+        if "android.intent.action.MAIN" in names and names & launchers:
             return True
     return False
 

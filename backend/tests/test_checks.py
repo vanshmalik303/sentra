@@ -149,3 +149,15 @@ def test_sensitive_permissions_are_listed_once():
 
 def test_normal_permissions_are_fine():
     assert find_ids(sdk=SAFE_SDK + '<uses-permission android:name="android.permission.INTERNET" />') == []
+
+
+def test_backup_is_a_smaller_problem_when_the_app_has_its_own_rules():
+    [finding] = find(app='android:allowBackup="true" android:dataExtractionRules="@7F140000"')
+    assert (finding["id"], finding["severity"]) == ("backup-allowed", "low")
+    [finding] = find(app='android:allowBackup="true" android:fullBackupContent="true"')
+    assert finding["severity"] == "medium"
+
+
+def test_the_start_screen_on_a_tv_is_fine():
+    tv_filter = START_FILTER.replace("category.LAUNCHER", "category.LEANBACK_LAUNCHER")
+    assert find_ids(parts=f'<activity android:name="Tv" android:exported="true">{tv_filter}</activity>') == []

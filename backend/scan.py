@@ -27,6 +27,7 @@ def main():
     print(f"\nProblems found: {len(report['findings'])}")
     for finding in report["findings"]:
         print(f"\n[{finding['severity'].upper()}] {finding['title']}")
+        print(f"  Where: {finding['affectedPart']}")
         print(f"  Proof: {finding['proof']}")
         print(f"  Fix:   {finding['howToFix']}")
 
