@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { UploadBox } from "@/components/UploadBox";
 
 export default function HomePage() {
@@ -15,6 +16,12 @@ export default function HomePage() {
       <p className="mt-4 text-sm text-muted">
         Only use apps that you own or have permission to test.
       </p>
+      <Link
+        href="/scans/sample"
+        className="mt-8 inline-block font-medium text-accent underline underline-offset-4"
+      >
+        See a sample report
+      </Link>
     </>
   );
 }
