@@ -4,11 +4,11 @@ Small tasks, done in order. Each one gets its own commit.
 
 ## Website
 
-- [x] 1. Set up the website (`d6ab790`)
-- [x] 2. Header, menu and themes (`05d8c86`)
-- [x] 3. APK upload box (`fc79345`)
-- [x] 4. Report page with a sample report (`9990c66`)
-- [x] 5. My scans and page states (`fb3dcc3`)
+- [x] 1. Set up the website (`b4a7e45`)
+- [x] 2. Header, menu and themes (`17f8197`)
+- [x] 3. APK upload box (`56eafee`)
+- [x] 4. Report page with a sample report (`c545270`)
+- [x] 5. My scans and page states (`7501b59`)
 
 ## Scanner
 
